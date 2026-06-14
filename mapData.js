@@ -16,7 +16,7 @@
 const mapData = {
     // 節點資訊：未來可加入 image / 地區 / 描述等欄位
     nodes: {
-        '吉恩村': { image: null },
+        '吉恩村': { image: 'images/吉恩村.jpg' },
         '北綠野': { image: null },
         '南綠野': { image: null },
         '青蛙沼澤': { image: null },
@@ -53,7 +53,7 @@ const mapData = {
         '椰子島': { image: null },
         '地底洞窟': { image: null },
         '藍喵島': { image: null },
-        '綠夫村': { image: null },
+        '綠夫村': { image: 'images/綠夫村.jpg' },
         '青鳥城': { image: null },
         '陰暗洞窟': { image: null },
         '青鳥地下城迷宮B1': { image: null },
@@ -72,7 +72,7 @@ const mapData = {
         '陰暗洞窟B1': { image: null },
         '陰暗洞窟B2': { image: null },
         '陰暗洞窟B3': { image: null },
-        '伊利村': { image: null },
+        '伊利村': { image: 'images/伊利村.jpg' },
         '金銀城': { image: null },
         '矮人山': { image: null },
         '木偶山': { image: null },

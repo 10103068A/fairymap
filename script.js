@@ -27,6 +27,12 @@ function getNodeInfo(node) {
     return (mapData.nodes && mapData.nodes[node]) || {};
 }
 
+// 取得某地圖的圖片路徑：優先用 nodes.image，否則用命名慣例 images/<地圖名>.JPG
+function getMapImage(node) {
+    const info = getNodeInfo(node);
+    return info.image || `images/${node}.JPG`;
+}
+
 // 2. BFS 演算法核心函數（未加權；之後要最短「距離」可改用 Dijkstra）
 function findShortestPath(start, end) {
     // 如果起點跟終點一樣，直接返回
@@ -85,14 +91,32 @@ function startNavigation() {
     // 顯示結果到畫面上
     resultDiv.style.display = 'block';
     if (path) {
-        // 將陣列 ['A', 'C', 'E'] 轉換成 "A ➔ C ➔ E" 的字串
-        resultDiv.innerHTML = `📍 最佳導航路線：<br><span style="color: #28a745; font-size: 20px;">${path.join(' ➔ ')}</span>`;
+        // 把每個地點變成可點擊的元素，點了就在右側顯示對應圖片
+        const nodesHtml = path
+            .map(name => `<span class="map-node" onclick="showMapImage('${name}', this)">${name}</span>`)
+            .join('<span class="arrow">➔</span>');
+        resultDiv.innerHTML = `📍 最佳導航路線（點地點看圖片）：<br>${nodesHtml}`;
     } else {
         resultDiv.innerHTML = `❌ 抱歉，從 地圖 ${startNode} 無法到達 地圖 ${endNode}。`;
     }
 }
 
-// 5. 依 mapData 自動填入起點／終點下拉選單
+// 5. 在右側面板顯示指定地圖的圖片
+function showMapImage(node, clickedEl) {
+    // 高亮目前選到的地點
+    document.querySelectorAll('.map-node.active').forEach(el => el.classList.remove('active'));
+    if (clickedEl) clickedEl.classList.add('active');
+
+    document.getElementById('image-title').textContent = `🗺️ ${node}`;
+    const display = document.getElementById('image-display');
+    const src = getMapImage(node);
+    // 圖片若不存在 (onerror)，改顯示提示文字
+    display.innerHTML =
+        `<img src="${src}" alt="${node}" ` +
+        `onerror="this.parentNode.innerHTML='&lt;p class=&quot;image-hint&quot;&gt;（尚無「${node}」的圖片）&lt;/p&gt;'">`;
+}
+
+// 6. 依 mapData 自動填入起點／終點下拉選單
 function populateMapSelects() {
     // 依照 mapData 的資料順序（即試算表的順序）列出所有地圖
     const names = getAllMapNames();

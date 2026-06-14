@@ -10,12 +10,24 @@
         .container { flex: 0 0 500px; max-width: 500px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; font-weight: bold; }
-        select, button { width: 100%; padding: 10px; font-size: 16px; border-radius: 4px; border: 1px solid #ccc; }
+        select, input, button { width: 100%; padding: 10px; font-size: 16px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
         button { background-color: #007bff; color: white; border: none; cursor: pointer; margin-top: 10px; }
         button:hover { background-color: #0056b3; }
         h2 { display: flex; align-items: center; gap: 8px; }
         .title-icon { height: 1.4em; width: auto; border-radius: 4px; vertical-align: middle; }
         #result { margin-top: 20px; padding: 15px; border-left: 5px solid #007bff; background: #e9ecef; display: none; }
+
+        /* 自訂下拉選單（可輸入過濾，也可點開瀏覽全部） */
+        .combo { position: relative; }
+        .combo-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 10;
+                      list-style: none; margin: 2px 0 0; padding: 0; max-height: 240px; overflow-y: auto;
+                      background: #fff; border: 1px solid #ccc; border-radius: 4px;
+                      box-shadow: 0 4px 8px rgba(0,0,0,0.12); display: none; }
+        .combo-list.open { display: block; }
+        .combo-list li { padding: 8px 10px; cursor: pointer; }
+        .combo-list li:hover, .combo-list li.highlight { background: #d4e4ff; }
+        .combo-list li.empty { color: #888; cursor: default; }
+        .combo-list li.empty:hover { background: none; }
 
         /* 路線中可點擊的地點 */
         .map-node { display: inline-block; color: #007bff; font-weight: bold; font-size: 18px;
@@ -40,13 +52,19 @@
         <hr>
 
         <div class="form-group">
-            <label for="start">請選擇起點：</label>
-            <select id="start"></select>
+            <label for="start">請選擇或輸入起點：</label>
+            <div class="combo">
+                <input id="start" autocomplete="off" placeholder="輸入地點名稱，例如：吉恩村">
+                <ul id="start-list" class="combo-list"></ul>
+            </div>
         </div>
 
         <div class="form-group">
-            <label for="end">請選擇終點：</label>
-            <select id="end"></select>
+            <label for="end">請選擇或輸入終點：</label>
+            <div class="combo">
+                <input id="end" autocomplete="off" placeholder="輸入地點名稱，例如：輝夜姬宮殿">
+                <ul id="end-list" class="combo-list"></ul>
+            </div>
         </div>
 
         <button onclick="startNavigation()">開始導航 🚀</button>

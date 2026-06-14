@@ -80,16 +80,25 @@ function reconstructPath(parentMap, start, end) {
 
 // 4. 網頁按鈕觸發的函式
 function startNavigation() {
-    // 取得畫面上選擇的起點與終點
-    const startNode = document.getElementById('start').value;
-    const endNode = document.getElementById('end').value;
+    // 取得畫面上輸入/選擇的起點與終點（trim 掉前後空白）
+    const startNode = document.getElementById('start').value.trim();
+    const endNode = document.getElementById('end').value.trim();
     const resultDiv = document.getElementById('result');
+
+    resultDiv.style.display = 'block';
+
+    // 先驗證輸入的是不是真的有這個地點（避免打錯字）
+    const allNames = getAllMapNames();
+    const invalid = [startNode, endNode].filter(n => !allNames.includes(n));
+    if (invalid.length > 0) {
+        resultDiv.innerHTML = `⚠️ 找不到地點「${invalid.join('」、「')}」，請從清單中選擇正確的地點名稱。`;
+        return;
+    }
 
     // 執行 BFS 搜尋
     const path = findShortestPath(startNode, endNode);
 
     // 顯示結果到畫面上
-    resultDiv.style.display = 'block';
     if (path) {
         // 把每個地點變成可點擊的元素，點了就在右側顯示對應圖片
         const nodesHtml = path
@@ -116,25 +125,116 @@ function showMapImage(node, clickedEl) {
         `onerror="this.parentNode.innerHTML='&lt;p class=&quot;image-hint&quot;&gt;（尚無「${node}」的圖片）&lt;/p&gt;'">`;
 }
 
-// 6. 依 mapData 自動填入起點／終點下拉選單
-function populateMapSelects() {
-    // 依照 mapData 的資料順序（即試算表的順序）列出所有地圖
-    const names = getAllMapNames();
+// 6. 自訂下拉選單：可輸入過濾、點開瀏覽全部，並支援上下鍵選擇
+function setupCombo(inputId, listId) {
+    const input = document.getElementById(inputId);
+    const list = document.getElementById(listId);
+    const allNames = getAllMapNames();
 
-    const startSelect = document.getElementById('start');
-    const endSelect = document.getElementById('end');
+    let options = [];      // 目前清單裡可選的 <li>
+    let activeIndex = -1;  // 目前用鍵盤高亮到第幾個（-1 表示無）
 
-    for (const name of names) {
-        startSelect.add(new Option(name, name));
-        endSelect.add(new Option(name, name));
+    const isOpen = () => list.classList.contains('open');
+    const open = () => list.classList.add('open');
+    const close = () => { list.classList.remove('open'); activeIndex = -1; };
+
+    // 套用某地點到輸入框並關閉清單
+    function choose(name) {
+        input.value = name;
+        close();
     }
 
-    // 預設起點選第一個、終點選最後一個，避免起訖相同
+    // 設定目前高亮項（會循環、並自動捲進可視範圍）
+    function setActive(i) {
+        if (options.length === 0) return;
+        if (i < 0) i = options.length - 1;            // 往上超過頂端 → 跳到最後
+        if (i >= options.length) i = 0;               // 往下超過底端 → 回到第一個
+        options.forEach(li => li.classList.remove('highlight'));
+        activeIndex = i;
+        options[i].classList.add('highlight');
+        options[i].scrollIntoView({ block: 'nearest' });
+    }
+
+    // 依關鍵字渲染清單；keyword 為空字串則顯示全部
+    function render(keyword) {
+        const kw = keyword.trim();
+        const matches = kw ? allNames.filter(n => n.includes(kw)) : allNames;
+
+        list.innerHTML = '';
+        options = [];
+        activeIndex = -1;
+
+        if (matches.length === 0) {
+            const li = document.createElement('li');
+            li.className = 'empty';
+            li.textContent = '找不到符合的地點';
+            list.appendChild(li);
+        } else {
+            matches.forEach((name, idx) => {
+                const li = document.createElement('li');
+                li.textContent = name;
+                // 用 mousedown + preventDefault，避免 input 先 blur 把清單關掉
+                li.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    choose(name);
+                });
+                // 滑鼠移到哪就高亮哪，跟鍵盤同步
+                li.addEventListener('mouseenter', () => setActive(idx));
+                list.appendChild(li);
+                options.push(li);
+            });
+        }
+        open();
+    }
+
+    // 取得焦點/點擊：若目前已是完整地點名稱就顯示全部（方便換成別的），否則照輸入過濾
+    const openByContext = () => render(allNames.includes(input.value.trim()) ? '' : input.value);
+    input.addEventListener('focus', openByContext);
+    input.addEventListener('click', openByContext);
+    // 打字時即時過濾
+    input.addEventListener('input', () => render(input.value));
+    // 離開輸入框就關閉
+    input.addEventListener('blur', close);
+
+    // 鍵盤操作：↑↓ 移動、Enter 選取、Esc 關閉
+    input.addEventListener('keydown', (e) => {
+        switch (e.key) {
+            case 'ArrowDown':
+                e.preventDefault();
+                if (!isOpen()) openByContext();
+                else setActive(activeIndex + 1);
+                break;
+            case 'ArrowUp':
+                e.preventDefault();
+                if (!isOpen()) openByContext();
+                else setActive(activeIndex - 1);
+                break;
+            case 'Enter':
+                if (isOpen() && activeIndex >= 0) {
+                    e.preventDefault();
+                    choose(options[activeIndex].textContent);
+                }
+                break;
+            case 'Escape':
+                close();
+                break;
+        }
+    });
+}
+
+// 7. 初始化：建立兩個地點選單並填入預設值
+function initMapSelectors() {
+    const names = getAllMapNames();
+
+    setupCombo('start', 'start-list');
+    setupCombo('end', 'end-list');
+
+    // 預設起點填第一個、終點填最後一個，避免起訖相同
     if (names.length > 0) {
-        startSelect.value = names[0];
-        endSelect.value = names[names.length - 1];
+        document.getElementById('start').value = names[0];
+        document.getElementById('end').value = names[names.length - 1];
     }
 }
 
-// 網頁載入完成後自動建立選單
-document.addEventListener('DOMContentLoaded', populateMapSelects);
+// 網頁載入完成後自動初始化
+document.addEventListener('DOMContentLoaded', initMapSelectors);

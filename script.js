@@ -27,10 +27,10 @@ function getNodeInfo(node) {
     return (mapData.nodes && mapData.nodes[node]) || {};
 }
 
-// 取得某地圖的圖片路徑：優先用 nodes.image，否則用命名慣例 images/<地圖名>.JPG
+// 取得某地圖的圖片路徑：優先用 nodes.image，否則用命名慣例 images/<地圖名>.jpg
 function getMapImage(node) {
     const info = getNodeInfo(node);
-    return info.image || `images/${node}.JPG`;
+    return info.image || `images/${node}.jpg`;
 }
 
 // 2. BFS 演算法核心函數（未加權；之後要最短「距離」可改用 Dijkstra）

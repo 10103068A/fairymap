@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遊戲地圖導航攻略</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; color: #333; }
+        .container { max-width: 500px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        select, button { width: 100%; padding: 10px; font-size: 16px; border-radius: 4px; border: 1px solid #ccc; }
+        button { background-color: #007bff; color: white; border: none; cursor: pointer; margin-top: 10px; }
+        button:hover { background-color: #0056b3; }
+        #result { margin-top: 20px; padding: 15px; border-left: 5px solid #007bff; background: #e9ecef; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎮 遊戲地圖導航系統</h2>
+    <hr>
+    
+    <div class="form-group">
+        <label for="start">請選擇起點：</label>
+        <select id="start">
+            <option value="A">地圖 A</option>
+            <option value="B">地圖 B</option>
+            <option value="C">地圖 C</option>
+            <option value="D">地圖 D</option>
+            <option value="E">地圖 E</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="end">請選擇終點：</label>
+        <select id="end" default="E">
+            <option value="A">地圖 A</option>
+            <option value="B">地圖 B</option>
+            <option value="C">地圖 C</option>
+            <option value="D">地圖 D</option>
+            <option value="E" selected>地圖 E</option>
+        </select>
+    </div>
+
+    <button onclick="startNavigation()">開始導航 🚀</button>
+
+    <div id="result"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
